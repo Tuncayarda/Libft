@@ -1,86 +1,66 @@
 # Libft
 
-Libft is a custom C library that implements a variety of standard C functions as well as additional utility functions. This project is often used as a foundational exercise in C programming to understand and implement basic functionalities from scratch.
+Libft is a static C library for working with strings, memory, ASCII characters, numbers, file descriptors and singly linked lists.
 
-## Table of Contents
+This 42 project reimplements common libc routines and uses them to build higher-level helpers. For example, `ft_split` counts words, skips repeated delimiters and calls `ft_substr` for each word. It returns a NULL-terminated array. Free each word, then free the array.
 
-- [Installation](#installation)
-- [Usage](#usage)
-- [Functions](#functions)
-- [Contribution](#contribution)
-- [License](#license)
+## Build and use
 
-## Installation
+Tested on macOS with `make`, `cc` and `ar`. From the repository root, build `libft.a` with the 36 default functions.
 
-To get started with Libft, clone the repository to your local machine:
-
-```bash
-git clone https://github.com/Tuncayarda/Libft.git
-cd Libft
-```
-
-Compile the library using the `make` command:
-
-```bash
+```sh
 make
 ```
 
-This will generate a static library file named `libft.a`.
+Save this as `example.c` next to [libft.h](libft.h). The caller owns the string returned by `ft_strtrim`.
 
-## Usage
+```c
+#include "libft.h"
 
-To use the Libft library in your own projects, include the `libft.a` file during the compilation of your program. Here is an example of how to compile a program with Libft:
-
-```bash
-gcc -o your_program your_program.c -L. -lft
+int main(void)
+{
+    char *name = ft_strtrim("  Libft  ", " ");
+    if (!name)
+        return 1;
+    ft_putendl_fd(name, STDOUT_FILENO);
+    free(name);
+    return 0;
+}
 ```
 
-## Functions
+Link the archive after the source file and run the program.
 
-Libft includes a variety of functions, categorized as follows:
+```console
+$ cc example.c libft.a -o example
+$ ./example
+Libft
+```
 
-### String Functions
+### Makefile targets
 
-- `ft_strlen`: Returns the length of a string.
-- `ft_strcpy`: Copies a string from source to destination.
-- `ft_strdup`: Duplicates a string by allocating sufficient memory.
-- `ft_strcat`: Concatenates two strings.
+| Command | Effect |
+| --- | --- |
+| `make`, `make all`, `make libft.a` | Build the default functions into `libft.a`. |
+| `make bonus` | Build the default library and add nine linked list functions to the same archive. |
+| `make clean` | Remove default and bonus object files. Keep the archive. |
+| `make fclean` | Remove the object files and archive. |
+| `make re` | Run `fclean` and rebuild the default library. Run `make bonus` again if you use lists. |
 
-### Memory Functions
+## Function reference
 
-- `ft_memset`: Fills a block of memory with a specified value.
-- `ft_bzero`: Sets a block of memory to zero.
-- `ft_memcpy`: Copies a block of memory from one location to another.
-- `ft_memmove`: Similar to `memcpy`, but handles overlapping memory areas.
+[libft.h](libft.h) declares all 45 functions, including the bonus functions.
 
-### Character Functions
+| Group | Functions |
+| --- | --- |
+| libc · ASCII tests and case conversion | `ft_isalpha`, `ft_isdigit`, `ft_isalnum`, `ft_isascii`, `ft_isprint`, `ft_toupper`, `ft_tolower` |
+| libc · Memory and allocation | `ft_memset`, `ft_bzero`, `ft_memcpy`, `ft_memmove`, `ft_memchr`, `ft_memcmp`, `ft_calloc` |
+| libc · Strings and integer parsing | `ft_strlen`, `ft_strlcpy`, `ft_strlcat`, `ft_strchr`, `ft_strrchr`, `ft_strncmp`, `ft_strnstr`, `ft_strdup`, `ft_atoi` |
+| Extra string functions | `ft_substr`, `ft_strjoin`, `ft_strtrim`, `ft_split`, `ft_itoa`, `ft_strmapi`, `ft_striteri` |
+| File descriptor output | `ft_putchar_fd`, `ft_putstr_fd`, `ft_putendl_fd`, `ft_putnbr_fd` |
+| Additions to the default build | `ft_strcmp`, `ft_atof` |
+| Singly linked lists (bonus) | `ft_lstnew`, `ft_lstadd_front`, `ft_lstadd_back`, `ft_lstsize`, `ft_lstlast`, `ft_lstdelone`, `ft_lstclear`, `ft_lstiter`, `ft_lstmap` |
 
-- `ft_isalpha`: Checks if a character is an alphabetic letter.
-- `ft_isdigit`: Checks if a character is a digit.
-- `ft_isalnum`: Checks if a character is alphanumeric.
-- `ft_isascii`: Checks if a character is an ASCII character.
-- `ft_isprint`: Checks if a character is printable.
-- `ft_toupper`: Converts a lowercase letter to uppercase.
-- `ft_tolower`: Converts an uppercase letter to lowercase.
+## Limitations
 
-### Conversion Functions
-
-- `ft_atoi`: Converts a string to an integer.
-- `ft_itoa`: Converts an integer to a string.
-
-### List Functions
-
-- `ft_lstnew`: Creates a new linked list element.
-- `ft_lstadd`: Adds a new element at the beginning of a list.
-- `ft_lstiter`: Iterates over a list and applies a function to each element.
-
-## Contribution
-
-Contributions are welcome! If you wish to contribute, please follow these steps:
-
-1. Fork the repository.
-2. Create a new branch for your feature or bug fix.
-3. Make your changes.
-4. Commit your changes to your branch.
-5. Push your changes to your fork.
-6. Open a pull request.
+- `ft_atof` returns a `float` and accepts an optional sign and decimal point. Leading whitespace yields zero, and parsing stops at an exponent marker.
+- `ft_strncmp` can read one byte past the comparison limit. `ft_strlcat` scans the destination for a terminator before checking its size. Use NUL-terminated strings with both functions.
